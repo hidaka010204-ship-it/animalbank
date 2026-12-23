@@ -11,6 +11,7 @@ import { DeleteAccountModal } from '../../components/delete-account-modal';
 import { showAlert } from '../../lib/alert';
 import { uploadImageToStorage } from '../../lib/uploadImage';
 import { t } from '../../lib/i18n';
+import { PRIVACY_SECTIONS, PRIVACY_UPDATED } from '../../lib/privacyPolicy';
 import { storage, STORAGE_KEYS } from '../../lib/storage';
 import { supabase } from '../../lib/supabase';
 import { PREFECTURE_STATS, useApp } from '../_appContext';
@@ -651,15 +652,8 @@ function renderPrivacyModal(visible: boolean, onClose: () => void) {
           </TouchableOpacity>
         </View>
         <ScrollView contentContainerStyle={styles.privacyContent}>
-          <Text style={styles.privacyUpdated}>最終更新：2026年4月</Text>
-          {[
-            ['1. 収集する情報', '本アプリは、サービス提供のために以下の情報を収集します。\n・ニックネームおよび居住都道府県\n・メールアドレス\n・タイムラインへの投稿内容\n・位置情報（任意）'],
-            ['2. 利用目的', '収集した情報は以下の目的にのみ使用します。\n・サービスの提供および機能改善\n・法令に基づく対応'],
-            ['3. 第三者提供', '法令に基づく場合を除き、収集した情報を第三者に提供しません。'],
-            ['4. 情報の管理', '収集した情報は適切なセキュリティ対策を講じて管理します。不要になった情報は速やかに削除します。'],
-            ['5. 位置情報について', '位置情報は、近くの保護動物・迷子情報の表示のために使用します。提供は任意であり、許可しない場合でもサービスの基本機能はご利用いただけます。'],
-            ['6. お問い合わせ', 'プライバシーに関するご質問は、アプリ内の「お問い合わせ」フォームよりご連絡ください。'],
-          ].map(([title, body]) => (
+          <Text style={styles.privacyUpdated}>{PRIVACY_UPDATED}</Text>
+          {PRIVACY_SECTIONS.map(({ title, body }) => (
             <View key={title} style={styles.privacySection}>
               <Text style={styles.privacySectionTitle}>{title}</Text>
               <Text style={styles.privacySectionBody}>{body}</Text>
