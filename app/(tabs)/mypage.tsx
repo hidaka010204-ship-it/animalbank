@@ -7,6 +7,7 @@ import {
   ActivityIndicator, Image, Modal, ScrollView, StyleSheet,
   Switch, Text, TextInput, TouchableOpacity, View,
 } from 'react-native';
+import { DeleteAccountModal } from '../../components/delete-account-modal';
 import { showAlert } from '../../lib/alert';
 import { uploadImageToStorage } from '../../lib/uploadImage';
 import { t } from '../../lib/i18n';
@@ -48,7 +49,7 @@ const STATUS_CONFIG = {
 
 export default function MypageScreen() {
   const router = useRouter();
-  const { userProfile, updateUserProfile, animals, favorites, session, themeColor, setThemeColor, language, setLanguage } = useApp();
+  const { userProfile, updateUserProfile, animals, favorites, session, themeColor, setThemeColor, language, setLanguage, clearDeletedAccount } = useApp();
 
   // プロフィール編集
   const [editing, setEditing] = useState(false);
@@ -65,6 +66,7 @@ export default function MypageScreen() {
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [showContactModal, setShowContactModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   // 申請状況
   const [myAdoptions, setMyAdoptions] = useState<Adoption[]>([]);
@@ -508,6 +510,7 @@ export default function MypageScreen() {
             { label: '🔒  プライバシーポリシー', onPress: () => setShowPrivacyModal(true) },
             { label: '🔔  通知設定',            onPress: () => setShowNotifModal(true) },
             { label: '✉️  お問い合わせ',         onPress: () => { setContactSent(false); setShowContactModal(true); } },
+            { label: '🗑️  アカウントを削除',     onPress: () => setShowDeleteModal(true) },
           ] as { label: string; onPress: () => void; loading?: boolean }[]).map((item, i) => (
             <TouchableOpacity
               key={item.label}
@@ -583,6 +586,11 @@ export default function MypageScreen() {
       {renderPrivacyModal(showPrivacyModal, () => setShowPrivacyModal(false))}
       {renderTermsModal(showTermsModal, () => setShowTermsModal(false))}
       {renderContactModal(showContactModal, () => setShowContactModal(false), contactSent, setContactSent, contactName, setContactName, contactEmail, setContactEmail, contactCategory, setContactCategory, contactBody, setContactBody)}
+      <DeleteAccountModal
+        visible={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onDeleted={clearDeletedAccount}
+      />
     </View>
   );
 }

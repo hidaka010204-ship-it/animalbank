@@ -276,6 +276,8 @@ export type UserProfile = {
   lng?: number;
 };
 
+const EMPTY_PROFILE: UserProfile = { avatar: '👤', nickname: '', prefecture: '' };
+
 export type NearbyPost = {
   id: string;
   type: 'lost' | 'found';
@@ -295,6 +297,7 @@ type AppContextType = {
   toggleFavorite: (id: string) => void;
   session: Session | null;
   signOut: () => Promise<void>;
+  clearDeletedAccount: () => Promise<void>;
   isAdminLoggedIn: boolean;
   adminLogin: (password: string) => boolean;
   adminLogout: () => void;
@@ -436,11 +439,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [session, setSession] = useState<Session | null>(null);
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
-  const [userProfile, setUserProfile] = useState<UserProfile>({
-    avatar: '👤',
-    nickname: '',
-    prefecture: '',
-  });
+  const [userProfile, setUserProfile] = useState<UserProfile>(EMPTY_PROFILE);
   const [nearbyPosts, setNearbyPosts] = useState<NearbyPost[]>([]);
   const [nearbyPostsLoading, setNearbyPostsLoading] = useState(false);
   const [themeColor, setThemeColorState] = useState('#4FA3A0');
@@ -736,6 +735,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => { await supabase.auth.signOut(); };
 
+  // アカウント削除後に、端末に残るログイン情報とプロフィールを消して一覧を読み直す
+  const clearDeletedAccount = async () => {
+    await supabase.auth.signOut({ scope: 'local' });
+    await storage.removeItem(STORAGE_KEYS.USER_PROFILE);
+    setUserProfile(EMPTY_PROFILE);
+    await Promise.all([fetchAnimals(), fetchNearbyPosts()]);
+  };
+
   const addAnimal = (a: Animal) => setAnimals(prev => [a, ...prev]);
 
   const toggleFavorite = (id: string) => {
@@ -783,7 +790,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AppContext.Provider value={{ animals, loading, addAnimal, refreshAnimals: fetchAnimals, favorites, toggleFavorite, session, signOut, isAdminLoggedIn, adminLogin, adminLogout, userProfile, updateUserProfile, nearbyPosts, nearbyPostsLoading, refreshNearbyPosts: fetchNearbyPosts, prefectureStats, nationalTotals, themeColor, setThemeColor, language, setLanguage }}>
+    <AppContext.Provider value={{ animals, loading, addAnimal, refreshAnimals: fetchAnimals, favorites, toggleFavorite, session, signOut, clearDeletedAccount, isAdminLoggedIn, adminLogin, adminLogout, userProfile, updateUserProfile, nearbyPosts, nearbyPostsLoading, refreshNearbyPosts: fetchNearbyPosts, prefectureStats, nationalTotals, themeColor, setThemeColor, language, setLanguage }}>
       {children}
     </AppContext.Provider>
   );
