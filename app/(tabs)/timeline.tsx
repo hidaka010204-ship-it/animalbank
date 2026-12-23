@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
-import * as Location from 'expo-location';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Dimensions, Easing, FlatList, Image, Keyboard, KeyboardAvoidingView, Modal, Platform, ScrollView, Share, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -393,36 +392,6 @@ export default function TimelineScreen() {
       const userId = session?.user?.id ?? null;
       console.log('[submitPost] user_id:', userId);
 
-      let postLat: number | null = null;
-      let postLng: number | null = null;
-      if (Platform.OS !== 'web') {
-        try {
-          // 権限確認に最大10秒のタイムアウトを設ける（ダイアログが出ない端末対策）
-          const permResult = await Promise.race([
-            Location.requestForegroundPermissionsAsync(),
-            new Promise<{ status: string }>((resolve) =>
-              setTimeout(() => { console.warn('[submitPost] 位置情報権限ダイアログ タイムアウト'); resolve({ status: 'denied' }); }, 10000)
-            ),
-          ]);
-          if (permResult.status === 'granted') {
-            // GPS取得に最大8秒のタイムアウトを設ける（屋内・GPS弱環境対策）
-            const pos = await Promise.race([
-              Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
-              new Promise<never>((_, reject) =>
-                setTimeout(() => reject(new Error('位置情報取得タイムアウト')), 8000)
-              ),
-            ]);
-            postLat = pos.coords.latitude;
-            postLng = pos.coords.longitude;
-            console.log('[submitPost] 位置情報取得:', { lat: postLat, lng: postLng });
-          } else {
-            console.log('[submitPost] 位置情報の権限が拒否されました（スキップして投稿続行）');
-          }
-        } catch (locErr) {
-          console.warn('[submitPost] 位置情報取得エラー（無視して続行）:', locErr);
-        }
-      }
-
       const { data: inserted, error: insertError } = await supabase
         .from('posts')
         .insert({
@@ -433,8 +402,6 @@ export default function TimelineScreen() {
           user_nickname: userProfile.nickname || null,
           user_avatar: userProfile.avatar || null,
           user_id: userId,
-          lat: postLat,
-          lng: postLng,
         })
         .select('id')
         .single();
