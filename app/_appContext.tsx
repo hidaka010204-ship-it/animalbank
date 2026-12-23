@@ -284,8 +284,6 @@ export type NearbyPost = {
   locationPrefecture: string;
   images: string[];
   createdAt: string;
-  lat?: number;
-  lng?: number;
 };
 
 type AppContextType = {
@@ -657,7 +655,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setNearbyPostsLoading(true);
     const { data, error } = await supabase
       .from('posts')
-      .select('id, type, content, location_prefecture, location_city, images, created_at, lat, lng')
+      .select('id, type, content, location_prefecture, location_city, images, created_at')
       .in('type', ['lost', 'found'])
       .order('created_at', { ascending: false })
       .limit(50);
@@ -677,8 +675,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ? (row.images as unknown[]).filter((u): u is string => typeof u === 'string' && u.length > 0)
         : [],
       createdAt: row.created_at as string,
-      lat: typeof row.lat === 'number' ? row.lat : undefined,
-      lng: typeof row.lng === 'number' ? row.lng : undefined,
     }));
 
     // 初回ロードは既知IDとして登録するだけで通知しない
