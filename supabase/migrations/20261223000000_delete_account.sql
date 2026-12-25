@@ -26,7 +26,7 @@ begin
   -- 他の人からの返事待ちの申請があれば、何も消さずに止める
   select count(*) into v_pending
   from public.adoptions ad
-  join public.animals an on an.id = ad.animal_id
+  join public.animals an on an.id::text = ad.animal_id -- adoptions.animal_id は text 型
   where an.user_id = p_user_id
     and ad.status = 'pending'
     and ad.user_id is distinct from p_user_id;
@@ -52,7 +52,11 @@ begin
 
   delete from public.adoptions
   where user_id = p_user_id
-     or animal_id in (select id from public.animals where user_id = p_user_id);
+     or animal_id = any (v_animals);
+  -- 今のアプリは使っていないが、本番にあって animals と利用者を参照している表
+  delete from public.adoption_requests where animal_id::text = any (v_animals);
+  delete from public.applications where user_id = p_user_id or animal_id::text = any (v_animals);
+  delete from public.favorites    where user_id = p_user_id or animal_id::text = any (v_animals);
   delete from public.animals       where user_id = p_user_id;
   delete from public.posts         where user_id = p_user_id;
   delete from public.notifications where user_id = p_user_id;
