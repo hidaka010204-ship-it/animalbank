@@ -298,9 +298,6 @@ type AppContextType = {
   session: Session | null;
   signOut: () => Promise<void>;
   clearDeletedAccount: () => Promise<void>;
-  isAdminLoggedIn: boolean;
-  adminLogin: (password: string) => boolean;
-  adminLogout: () => void;
   userProfile: UserProfile;
   updateUserProfile: (p: Partial<UserProfile>) => void;
   nearbyPosts: NearbyPost[];
@@ -438,7 +435,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [session, setSession] = useState<Session | null>(null);
-  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile>(EMPTY_PROFILE);
   const [nearbyPosts, setNearbyPosts] = useState<NearbyPost[]>([]);
   const [nearbyPostsLoading, setNearbyPostsLoading] = useState(false);
@@ -757,16 +753,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const adminLogin = (password: string): boolean => {
-    if (password === 'shelter2024') {
-      setIsAdminLoggedIn(true);
-      return true;
-    }
-    return false;
-  };
-
-  const adminLogout = () => setIsAdminLoggedIn(false);
-
   const setThemeColor = (c: string) => {
     setThemeColorState(c);
     storage.setItem(STORAGE_KEYS.THEME_COLOR, c).catch(() => {});
@@ -790,7 +776,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AppContext.Provider value={{ animals, loading, addAnimal, refreshAnimals: fetchAnimals, favorites, toggleFavorite, session, signOut, clearDeletedAccount, isAdminLoggedIn, adminLogin, adminLogout, userProfile, updateUserProfile, nearbyPosts, nearbyPostsLoading, refreshNearbyPosts: fetchNearbyPosts, prefectureStats, nationalTotals, themeColor, setThemeColor, language, setLanguage }}>
+    <AppContext.Provider value={{ animals, loading, addAnimal, refreshAnimals: fetchAnimals, favorites, toggleFavorite, session, signOut, clearDeletedAccount, userProfile, updateUserProfile, nearbyPosts, nearbyPostsLoading, refreshNearbyPosts: fetchNearbyPosts, prefectureStats, nationalTotals, themeColor, setThemeColor, language, setLanguage }}>
       {children}
     </AppContext.Provider>
   );
