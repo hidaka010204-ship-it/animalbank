@@ -51,6 +51,22 @@ export default function AdminScreen() {
   const router = useRouter();
   const { animals, refreshAnimals, session } = useApp();
 
+  // 動物の登録はログインした本人だけ（DB のルールも同じ）
+  const openRegister = () => {
+    if (!session) {
+      showAlert(
+        'ログインが必要です',
+        '動物の登録にはログインが必要です',
+        [
+          { text: 'キャンセル', style: 'cancel' },
+          { text: 'ログイン', onPress: () => router.push('/auth' as any) },
+        ]
+      );
+      return;
+    }
+    setShowRegisterTypeSheet(true);
+  };
+
   const [showCompose, setShowCompose] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [registered, setRegistered] = useState(false);
@@ -590,7 +606,7 @@ const renderAnimalCard = (animal: typeof animals[0], daysLabel: string | null, d
           </Text>
         </View>
         <View style={styles.headerActions}>
-          <TouchableOpacity style={styles.postBtn} onPress={() => setShowRegisterTypeSheet(true)}>
+          <TouchableOpacity style={styles.postBtn} onPress={openRegister}>
             <Text style={styles.postBtnText}>＋ 登録</Text>
           </TouchableOpacity>
         </View>
